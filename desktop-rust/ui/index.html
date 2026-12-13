@@ -4,8 +4,9 @@
 <body><div><h1>The Ninth Coven</h1><p id="s">Loading…</p></div>
 <script>
 const s = document.getElementById('s'), url = window.__SITE;
-const go = () => fetch(url, { mode: 'no-cors', cache: 'no-store' })
-  .then(() => location.replace(url))
-  .catch(() => { s.textContent = 'Can’t reach the site. Trying again…'; setTimeout(go, 4000); });
+const go = () => {
+  if (navigator.onLine === false) { s.textContent = 'You’re offline. Waiting for a connection…'; addEventListener('online', go, { once: true }); return; }
+  location.replace(url);
+};
 if (url) go(); else s.textContent = 'This build has no site address. Rebuild it with SITE_URL set.';
 </script></body></html>

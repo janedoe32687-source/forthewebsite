@@ -104,7 +104,41 @@ fn bridge(site: Option<&Url>) -> String {
     )
 }
 
+#[cfg(target_os = "linux")]
+fn allow_media(win: &tauri::WebviewWindow, origin: String) {
+    use webkit2gtk::{
+        glib::prelude::*, PermissionRequestExt, SettingsExt, UserMediaPermissionRequest, WebViewExt,
+    };
+    let _ = win.with_webview(move |pv| {
+        let view = pv.inner();
+        if let Some(settings) = WebViewExt::settings(&view) {
+            settings.set_enable_media_stream(true);
+            settings.set_enable_mediasource(true);
+            settings.set_media_playback_requires_user_gesture(false);
+        }
+        view.connect_permission_request(move |view, req| {
+            let from_site = !origin.is_empty()
+                && view
+                    .uri()
+                    .map(|u| u.as_str().starts_with(origin.as_str()))
+                    .unwrap_or(false);
+            if from_site && req.is::<UserMediaPermissionRequest>() {
+                req.allow();
+                true
+            } else {
+                false
+            }
+        });
+    });
+}
+
 fn main() {
+    #[cfg(target_os = "linux")]
+    for key in ["WEBKIT_DISABLE_DMABUF_RENDERER", "WEBKIT_DISABLE_COMPOSITING_MODE"] {
+        if std::env::var_os(key).is_none() {
+            std::env::set_var(key, "1");
+        }
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
         .plugin(tauri_plugin_notification::init())
@@ -141,7 +175,15 @@ fn main() {
             let win = win.additional_browser_args(
                 "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
             );
-            win.build()?;
+            #[allow(unused_variables)]
+            let win = win.build()?;
+            #[cfg(target_os = "linux")]
+            allow_media(
+                &win,
+                site.as_ref()
+                    .map(|u| u.origin().ascii_serialization())
+                    .unwrap_or_default(),
+            );
 
             let open_item = MenuItem::with_id(app, "open", format!("Open {NAME}"), true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
