@@ -115,6 +115,8 @@ fn allow_media(win: &tauri::WebviewWindow, origin: String) {
             settings.set_enable_media_stream(true);
             settings.set_enable_mediasource(true);
             settings.set_media_playback_requires_user_gesture(false);
+            settings.set_hardware_acceleration_policy(webkit2gtk::HardwareAccelerationPolicy::Always);
+            settings.set_enable_smooth_scrolling(true);
         }
         view.connect_permission_request(move |view, req| {
             let from_site = !origin.is_empty()
