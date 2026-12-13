@@ -134,10 +134,8 @@ fn allow_media(win: &tauri::WebviewWindow, origin: String) {
 
 fn main() {
     #[cfg(target_os = "linux")]
-    for key in ["WEBKIT_DISABLE_DMABUF_RENDERER", "WEBKIT_DISABLE_COMPOSITING_MODE"] {
-        if std::env::var_os(key).is_none() {
-            std::env::set_var(key, "1");
-        }
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
