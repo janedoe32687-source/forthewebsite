@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Ninth Coven</title>
+<style>body{margin:0;background:#0a0a12;color:#9a98b3;font:15px system-ui,sans-serif;height:100vh;display:grid;place-items:center;text-align:center}h1{color:#ecebf5;font-size:1.5rem}</style></head>
+<body><div><h1>The Ninth Coven</h1><p id="s">Loading…</p></div>
+<script>
+const s = document.getElementById('s'), url = window.__SITE;
+const go = () => fetch(url, { mode: 'no-cors', cache: 'no-store' })
+  .then(() => location.replace(url))
+  .catch(() => { s.textContent = 'Can’t reach the site. Trying again…'; setTimeout(go, 4000); });
+if (url) go(); else s.textContent = 'This build has no site address. Rebuild it with SITE_URL set.';
+</script></body></html>
